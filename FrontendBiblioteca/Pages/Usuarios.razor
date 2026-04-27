@@ -1,0 +1,170 @@
+﻿@page "/usuarios"
+
+<PageTitle>Counter</PageTitle>
+
+<div class="container mt-4">
+
+    <h1>Usuarios</h1>
+
+    <!--AGREGAR USUSARIO-->
+    <h3>Agregar Usuario</h3>
+    <p>Para agregar el usuario ingresa el nombre</p>
+    <div class="row mt-4">
+        <div class="col-md-8">
+            <div class="input-group mb-3">
+                <span class="input-group-text">Nombre</span>
+                <input type="text" class="form-control" placeholder="Nombre" @bind="nombreUsuario">
+            </div>
+        </div>
+        <div class="col-md-2">
+            <button class="btn btn-primary w-100" @onclick="AgregarUsuarios">Agregar</button>
+        </div>
+    </div>
+    <hr>
+    <!-- BUSCADOR -->
+    <h3>Lista de usuarios</h3>
+    <div class="row mt-4">
+        <div class="col-md-6">
+            <div class="input-group mb-3">
+                <span class="input-group-text">Nombre</span>
+                <input type="text" class="form-control" placeholder="Nombre" @bind="nombreBusqueda">
+            </div>
+        </div>
+
+        <div class="col-md-2">
+            <div class="input-group mb-3">
+                <span class="input-group-text">Id</span>
+                <input type="text" class="form-control" placeholder="Id" @bind="idBusqueda">
+            </div>
+        </div>
+
+        <div class="col-md-2">
+            <button class="btn btn-primary w-100" @onclick="Buscar">Buscar </button>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <button class="btn btn-primary w-100" @onclick="GetUsuarios">Listar Usuarios</button>
+    </div>
+    <table class="table">
+                <thead>
+                    <tr>
+                        <th scope="col">ID</th>
+                        <th scope="col">Nombre</th>
+           
+                    </tr>
+                </thead>
+	    @if (usuarios.Any())
+	    {
+            @foreach (var usuario in usuarios)
+            {
+            
+            
+                    <tbody>
+                        <tr>
+                            <th scope="row">@usuario.Id_Usuario</th>
+                            <td>@usuario.Nombre</td>
+                        </tr>
+      
+                    </tbody>
+            
+            
+		    }
+        
+        }
+    </table>
+</div>
+
+
+
+
+@code {
+
+    [Inject] NavigationManager _navigationManager { get; set; }
+    [Inject] HttpClient _httpClient { get; set; }
+
+	List<Usuario> usuarios = new();
+    string nombreUsuario;
+    string nombreBusqueda;
+    int? idBusqueda;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await GetUsuarios();
+    }
+
+    private async Task GetUsuarios()
+    {
+        try
+        {
+            usuarios = await _httpClient.GetFromJsonAsync<List<Usuario>>("https://localhost:7135/api/Usuarios");
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error al obtener los usuarios: {ex.Message}");
+        }
+	}
+
+    private async Task AgregarUsuarios()
+    {
+        try
+        {
+            var nuevoUsuario = new Usuario { Nombre = nombreUsuario }; // Reemplaza con los datos del nuevo usuario
+            var response = await _httpClient.PostAsJsonAsync("https://localhost:7135/api/Usuarios", nuevoUsuario);
+            if (response.IsSuccessStatusCode)
+            {
+                Console.WriteLine("Usuario agregado exitosamente.");
+                await GetUsuarios(); // Actualiza la lista de usuarios después de agregar uno nuevo
+            }
+            else
+            {
+                Console.WriteLine($"Error al agregar el usuario: {response.ReasonPhrase}");
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error al agregar el usuario: {ex.Message}");
+        }
+
+        
+	}
+   
+    private async Task Buscar()
+    {
+        if (!string.IsNullOrEmpty(nombreBusqueda))
+        {
+            var usuarioEncontrado = usuarios.FirstOrDefault(u => u.Nombre.Equals(nombreBusqueda, StringComparison.OrdinalIgnoreCase));
+
+            if (usuarioEncontrado != null)
+            {
+                usuarios = new List<Usuario> { usuarioEncontrado };
+            }
+            else
+            {
+                usuarios.Clear();
+            }
+        }
+        else if (idBusqueda.HasValue)
+        {
+            var usuarioEncontrado = usuarios.FirstOrDefault(u => u.Id_Usuario == idBusqueda.Value);
+
+            if (usuarioEncontrado != null)
+            {
+                usuarios = new List<Usuario> { usuarioEncontrado };
+            }
+            else
+            {
+                usuarios.Clear();
+            }
+        }
+        else
+        {
+            await GetUsuarios(); 
+        }
+
+        nombreBusqueda = string.Empty;
+        idBusqueda = null;
+    }
+
+    
+
+}

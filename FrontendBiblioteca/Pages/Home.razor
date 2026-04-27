@@ -1,0 +1,237 @@
+@page "/"
+@using FrontendBiblioteca.Services
+@using FrontendBiblioteca.Models
+
+@inject LibroService LibroService
+
+<PageTitle>Biblioteca</PageTitle>
+
+
+    <div class="container mt-4">
+
+        <!-- TITULO -->
+        <div class="row">
+            <div class="col">
+                <h1>Biblioteca Virtual</h1>
+                <p>
+                    Bienvenido al sistema de gestión de biblioteca.
+                    Acá encontrarás los libros que tenemos para ofrecerte.
+                </p>
+            </div>
+        </div>
+
+        <!-- BUSCADOR -->
+        <div class="row mt-4">
+            <div class="col-md-6">
+                <div class="input-group mb-3">
+                    <span class="input-group-text">Titulo</span>
+                <input type="text" class="form-control" placeholder="Titulo" @bind="tituloBusqueda">
+                </div>
+            </div>
+
+            <div class="col-md-2">
+                <div class="input-group mb-3">
+                    <span class="input-group-text">Id</span>
+                <input type="text" class="form-control" placeholder="Id" @bind="idBusqueda">
+                </div>
+            </div>
+
+            <div class="col-md-2">
+                <button class="btn btn-primary w-100" @onclick="Buscar">Buscar</button>
+            </div>
+        </div>
+
+       
+        
+        <!-- BOTONES -->
+        <div class="row mt-3">
+            <div class="col">
+                <div class="d-flex gap-3">
+                <button class="btn btn-outline-primary" @onclick='() => GetPorUsuarios()'>Todos</button>
+                <button class="btn btn-outline-success" @onclick='() => GetLibrosDisponibles("Disponible")'>Disponibles</button>
+                <button class="btn btn-outline-danger" @onclick='() => GetLibrosDisponibles("Prestado")'>Prestados</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- CARD LIBRO -->
+        @if(libros.Any())
+        {
+            @foreach (var libro in libros)
+            {
+                <div class="row mt-4">
+                
+                        <div class="col">
+                            <div class="card mb-3 w-100">
+                                <div class="row g-0">
+                                    <div class="col-md-2">
+                                <img src="@libro.Imagen_Portada"class="img-fluid rounded-start w-100"style="height:200px; object-fit:cover;" />
+                                    </div>
+
+                                    <div class="col-md-10">
+                                        <div class="card-body">
+                                            <h5 class="card-title"><strong>Título:</strong> @libro.Titulo</h5>
+                                            <h6 class="text-muted"><strong>Autor:</strong> @libro.Autor</h6>
+                                            <h6 class="text-muted"><strong>Año de publicación:</strong> @libro.Anio_Publicacion</h6>
+                                            <h6 class="text-muted"><strong>Genero:</strong> @libro.Genero</h6>
+                                            <h6 class="text-muted"><strong>Descripción:</strong> @libro.Descripcion</h6>
+                                            <h6 class="text-muted"><strong>ID:</strong> @libro.Id_Libro</h6>
+                                            @if(libro.Estado == "Prestado")
+                                            {
+                                                <h6 class="text-muted"><strong>Estado:</strong> Prestado a @libro.UsuarioPrestamo</h6>
+                                            }
+
+                                           
+                                            <div class="row mt-3">
+                                                <div class="col-6">
+                                            <button class="btn btn-primary w-100" @onclick="@(() => VerDetalle(libro.Id_Libro))">Ver detalle</button>
+                                                </div>
+                                                <div class="col-6">
+                                                    <button class="btn btn-danger w-100" @onclick="() => EliminarLibro(libro.Id_Libro)">Eliminar</button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    
+                </div>
+            }
+        }
+    </div>
+    
+    
+   
+
+
+
+@code {
+    [Inject] NavigationManager _navigationManager { get; set; }
+    [Inject] HttpClient _httpClient { get; set; }
+
+	List<Libro> libros = new();
+    private bool IsLoading = false;
+
+    string tituloBusqueda;
+    int? idBusqueda;
+   
+
+   
+
+    protected override async Task OnInitializedAsync()
+    {
+        await GetPorUsuarios();
+    }
+
+    private async Task GetLibros()
+    {
+        
+        try
+        {
+            var response = await _httpClient.GetFromJsonAsync<List<Libro>>("https://localhost:7135/api/Libros");
+
+            if (response != null)
+            {
+                libros = response;
+            }
+
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error: {ex.Message}");
+        }
+	}
+
+    private async Task GetPorUsuarios()
+    {
+        libros = await _httpClient.GetFromJsonAsync<List<Libro>>("https://localhost:7135/api/Libros/con-usuario");
+    }
+    
+   
+
+    private void Buscar()
+    {
+        if (!string.IsNullOrEmpty(tituloBusqueda))
+        {
+            var libroEncontrado = libros.FirstOrDefault(l => l.Titulo.Equals(tituloBusqueda, StringComparison.OrdinalIgnoreCase));
+            if (libroEncontrado != null)
+            {
+                libros = new List<Libro> { libroEncontrado };
+            }
+            else
+            {
+                libros.Clear();
+            }
+        }
+        else if (idBusqueda.HasValue)
+        {
+            var libroEncontrado = libros.FirstOrDefault(l => l.Id_Libro == idBusqueda.Value);
+            if (libroEncontrado != null)
+            {
+                libros = new List<Libro> { libroEncontrado };
+            }
+            else
+            {
+                libros.Clear();
+            }
+        }
+        else
+        {
+            GetLibros();
+        }
+        tituloBusqueda = string.Empty;
+        idBusqueda = null;
+    }
+
+    private async Task GetLibrosDisponibles(string estado)
+    {
+        try
+        {
+            var response = await _httpClient.GetFromJsonAsync<List<Libro>>(
+            $"https://localhost:7135/api/Libros/con-usuario/estado/{estado}");
+            if (response != null)
+            {
+                libros = response;
+            }
+            else
+            {
+                libros.Clear(); // 🔥 limpia la lista si no hay resultados
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error: {ex.Message}");
+        }
+    }
+
+    private async Task EliminarLibro(int id)
+    {
+        try
+        {
+            var response = await _httpClient.DeleteAsync($"https://localhost:7135/api/Libros/{id}");
+            if (response.IsSuccessStatusCode)
+            {
+                // 🔥 Elimina el libro de la lista localmente para actualizar la UI
+                libros.RemoveAll(l => l.Id_Libro == id);
+            }
+            else
+            {
+                Console.WriteLine($"Error al eliminar: {response.ReasonPhrase}");
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error: {ex.Message}");
+        }
+	}
+
+    private void VerDetalle(int id)
+    {
+        _navigationManager.NavigateTo($"/libro/{id}");
+    }
+
+    
+
+   
+}

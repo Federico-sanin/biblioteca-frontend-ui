@@ -1,0 +1,418 @@
+﻿@page "/libros"
+
+<div class="container mt-4">
+
+    <h1>Libros</h1>
+
+
+    <!--AGREGAR LIBROS-->
+    <div class="container mt-3">
+
+        <h3>Agregar Libros</h3>
+        <p>Para agregar un libro llena los siguientes datos</p>
+
+        <div class="row g-2">
+
+            <div class="col-md-6">
+                <div class="input-group mb-2">
+                    <span class="input-group-text">Título</span>
+                    <input type="text" class="form-control" placeholder="Título" @bind="titulo">
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="input-group mb-2">
+                    <span class="input-group-text">Autor</span>
+                    <input type="text" class="form-control" placeholder="Autor" @bind="autor">
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="input-group mb-2">
+                    <span class="input-group-text">Año de Publicación</span>
+                    <input type="text" class="form-control" placeholder="Año de Publicación" @bind="anioPublicacion">
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="input-group mb-2">
+                    <span class="input-group-text">Género</span>
+                    <input type="text" class="form-control" placeholder="Género" @bind="genero">
+                </div>
+            </div>
+
+            <div class="col-md-12">
+                <div class="input-group mb-2">
+                    <span class="input-group-text">Descripción</span>
+                    <input type="text" class="form-control" placeholder="Descripción" @bind="descripcion">
+                </div>
+            </div>
+
+            <div class="col-md-12">
+                <div class="input-group mb-2">
+                    <span class="input-group-text">Ruta de la imagen</span>
+                    <input type="text" class="form-control" placeholder="Ruta de la imagen" @bind="imagenPortada">
+                </div>
+            </div>
+            <div class="col-12 d-flex justify-content-center mt-3">
+                <button class="btn btn-primary px-5" @onclick="AgregarLibros">Agregar Libro</button>
+            </div>
+
+        </div>
+
+    </div>
+    <hr>
+    <!--EDITAR LIBROS-->
+    <div class="container mt-3">
+
+        <h3>Editar Libros</h3>
+        <p>Para editar un libro, primero ingresa el ID del libro y despues llena los datos a cambiar</p>
+        <div class="col-md-3">
+            <div class="input-group mb-2">
+                <span class="input-group-text">ID</span>
+                <input type="text" class="form-control" placeholder="ID" @bind="idBusqueda">
+                <button class="btn btn-primary" @onclick="Buscar">Buscar</button>
+            </div>
+        </div>
+        <div class="row g-2">
+
+            <div class="col-md-6">
+                <div class="input-group mb-2">
+                    <span class="input-group-text">Título</span>
+                    <input type="text" class="form-control" placeholder="Título" @bind="titulo">
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="input-group mb-2">
+                    <span class="input-group-text">Autor</span>
+                    <input type="text" class="form-control" placeholder="Autor" @bind="autor">
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="input-group mb-2">
+                    <span class="input-group-text">Año de Publicación</span>
+                    <input type="text" class="form-control" placeholder="Año de Publicación" @bind="anioPublicacion">
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="input-group mb-2">
+                    <span class="input-group-text">Género</span>
+                    <input type="text" class="form-control" placeholder="Género" @bind="genero">
+                </div>
+            </div>
+
+            <div class="col-md-12">
+                <div class="input-group mb-2">
+                    <span class="input-group-text">Descripción</span>
+                    <input type="text" class="form-control" placeholder="Descripción" @bind="descripcion">
+                </div>
+            </div>
+
+            <div class="col-md-12">
+                <div class="input-group mb-2">
+                    <span class="input-group-text">Ruta de la imagen</span>
+                    <input type="text" class="form-control" placeholder="Ruta de la imagen" @bind="imagenPortada">
+                </div>
+            </div>
+            <div class="col-12 d-flex justify-content-center mt-3">
+                <button class="btn btn-primary px-5" @onclick="EditarLibro">Editar Libro</button>
+            </div>
+
+        </div>
+
+    </div>
+    <hr>
+    <!-- PRESTAR LIBROS -->
+    <div class="container mt-4">
+        <h3>Prestar Libros</h3>
+        <p>Para prestar un libro, ingresa el ID del libro y el ID del usuario, despues haz clic en "Prestar".</p>
+        <div class="row mt-4">
+        
+            <div class="col-md-4">
+                <div class="input-group mb-3">
+                    <span class="input-group-text">Id del libro</span>
+                    <input type="text" class="form-control" placeholder="Id del libro" @bind="idLibroPrestar">
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="input-group mb-3">
+                    <span class="input-group-text">Id de Usuario</span>
+                    <input type="text" class="form-control" placeholder="Id de Usuario" @bind="idUsuarioPrestamo">
+                </div>
+            </div>
+
+            <div class="col-md-2">
+                <button class="btn btn-primary w-100" @onclick="PrestarLibro">Prestar</button>
+                @if (!string.IsNullOrEmpty(mensajeError))
+                {
+                    <div class="alert alert-danger mt-3">
+                        @mensajeError
+                    </div>
+                }
+
+                @if (!string.IsNullOrEmpty(mensajeExito))
+                {
+                    <div class="alert alert-success mt-3">
+                        @mensajeExito
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+    <hr>
+    <!-- DEVOLVER LIBROS -->
+    <div class="container mt-4">
+        <h3>Devolver Libros</h3>
+        <p>Para devolver un libro, ingresa el ID del libro y haz clic en "Devolver".</p>
+        <div class="row mt-4">
+        
+            <div class="col-md-4">
+                <div class="input-group mb-3">
+                    <span class="input-group-text">Id del libro</span>
+                    <input type="text" class="form-control" placeholder="Id del libro" @bind="idLibroDevolver">
+                    @if (!string.IsNullOrEmpty(mensajeError2))
+                    {
+                        <div class="alert alert-danger mt-3">
+                            @mensajeError2
+                        </div>
+                    }
+
+                    @if (!string.IsNullOrEmpty(mensajeExito2))
+                    {
+                        <div class="alert alert-success mt-3">
+                            @mensajeExito2
+                        </div>
+                    }
+
+                    
+                </div>
+            </div>
+            <div class="col-md-2">
+                <button class="btn btn-primary w-100" @onclick="DevolverLibro">Devolver</button>
+            </div>
+        </div>
+    </div>
+
+
+    
+   
+    
+</div>
+
+@code {
+
+    [Inject] NavigationManager _navigationManager { get; set; }
+    [Inject] HttpClient _httpClient { get; set; }
+
+
+
+    string titulo;
+    string autor;
+    int anioPublicacion;
+    string genero;
+    string descripcion;
+    string imagenPortada;
+
+    List<Libro> libros = new();
+    int? idBusqueda;
+
+    int? idLibroPrestar;
+    int? idLibroDevolver;
+    int? idUsuarioPrestamo;
+    string mensajeError = "";
+    string mensajeExito = "";
+    string mensajeError2 = "";
+    string mensajeExito2 = "";
+
+
+
+
+
+    private async Task AgregarLibros()
+    {
+        try
+        {
+            var nuevoLibro = new Libro
+            {
+                Titulo = titulo,
+                Autor = autor,
+                Anio_Publicacion = anioPublicacion,
+                Genero = genero,
+                Descripcion = descripcion,
+                Imagen_Portada = imagenPortada
+            };
+
+            var response = await _httpClient.PostAsJsonAsync("https://localhost:7135/api/Libros", nuevoLibro);
+
+            if (response.IsSuccessStatusCode)
+            {
+                Console.WriteLine("Libro agregado exitosamente.");
+
+                // 🔥 Redirigir y recargar Home
+                _navigationManager.NavigateTo("/", true);
+            }
+            else
+            {
+                Console.WriteLine($"Error: {response.ReasonPhrase}");
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error: {ex.Message}");
+        }
+    }
+
+
+
+    private async Task GetLibros()
+    {
+        libros = await _httpClient.GetFromJsonAsync<List<Libro>>("https://localhost:7135/api/Libros");
+    }
+
+
+
+    private async Task Buscar()
+    {
+        if (!idBusqueda.HasValue)
+            return;
+
+        try
+        {
+            var libroEncontrado = await _httpClient.GetFromJsonAsync<Libro>(
+                $"https://localhost:7135/api/Libros/{idBusqueda.Value}");
+
+            if (libroEncontrado != null)
+            {
+                libros = new List<Libro> { libroEncontrado };
+                titulo = libroEncontrado.Titulo;
+                descripcion = libroEncontrado.Descripcion;
+                autor = libroEncontrado.Autor;
+                anioPublicacion = libroEncontrado.Anio_Publicacion;
+                genero = libroEncontrado.Genero;
+            }
+            else
+            {
+                libros.Clear();
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error: {ex.Message}");
+            libros.Clear();
+        }
+
+
+    }
+
+    private async Task EditarLibro()
+    {
+        if (!idBusqueda.HasValue)
+            return;
+
+        try
+        {
+            var libroEditado = new Libro
+            {
+                Id_Libro = idBusqueda.Value,
+                Titulo = titulo,
+                Autor = autor,
+                Anio_Publicacion = anioPublicacion,
+                Genero = genero,
+                Descripcion = descripcion,
+                Imagen_Portada = imagenPortada,
+                Estado = "Disponible"
+            };
+
+            var response = await _httpClient.PutAsJsonAsync(
+                $"https://localhost:7135/api/Libros/{idBusqueda.Value}", libroEditado);
+
+            if (response.IsSuccessStatusCode)
+            {
+                Console.WriteLine("Libro editado exitosamente.");
+
+                _navigationManager.NavigateTo("/", true);
+            }
+            else
+            {
+                Console.WriteLine($"Error: {response.ReasonPhrase}");
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error: {ex.Message}");
+        }
+    }
+
+    private async Task PrestarLibro()
+    {
+        mensajeError = "";
+        mensajeExito = "";
+
+        if (!idLibroPrestar.HasValue || !idUsuarioPrestamo.HasValue)
+            return;
+
+        try
+        {
+            var dto = new CrearPrestamoDto
+            {
+                Id_Libro = idLibroPrestar.Value,
+                Id_Usuario = idUsuarioPrestamo.Value
+            };
+
+            var response = await _httpClient.PostAsJsonAsync(
+                "https://localhost:7135/api/Prestamos", dto);
+
+            if (response.IsSuccessStatusCode)
+            {
+                mensajeExito = "Libro prestado correctamente 🎉";
+
+                idLibroPrestar = null;
+                idUsuarioPrestamo = null;
+            }
+            else
+            {
+                mensajeError = await response.Content.ReadAsStringAsync();
+            }
+        }
+        catch (Exception ex)
+        {
+            mensajeError = ex.Message;
+        }
+    }
+
+    private async Task DevolverLibro()
+    {
+        mensajeError2 = "";
+        mensajeExito2 = "";
+
+        if (!idLibroDevolver.HasValue)
+            return;
+
+        try
+        {
+            var response = await _httpClient.PutAsync(
+                $"https://localhost:7135/api/Prestamos/devolver/libro/{idLibroDevolver.Value}", null);
+
+            if (response.IsSuccessStatusCode)
+            {
+                mensajeExito2 = "Libro devuelto correctamente 📚";
+
+                _navigationManager.NavigateTo("/", true); // 🔥 refresca todo
+            }
+            else
+            {
+                mensajeError2 = await response.Content.ReadAsStringAsync();
+            }
+        }
+        catch (Exception ex)
+        {
+            mensajeError2 = ex.Message;
+        }
+    }
+
+   
+
+}

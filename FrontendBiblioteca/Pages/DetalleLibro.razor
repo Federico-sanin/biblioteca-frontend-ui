@@ -1,0 +1,33 @@
+﻿@page "/libro/{id:int}"
+@using FrontendBiblioteca.Services
+@using FrontendBiblioteca.Models
+
+@inject LibroService LibroService
+
+<PageTitle>Detalle del Libro</PageTitle>
+
+<div class="container mt-4">
+    <h2>@libro.Titulo</h2>
+
+    <img src="@libro.Imagen_Portada" style="width:300px; height:400px; object-fit:cover;" />
+
+    <p><strong>Autor:</strong> @libro.Autor</p>
+    <p><strong>Año:</strong> @libro.Anio_Publicacion</p>
+    <p><strong>Género:</strong> @libro.Genero</p>
+    <p><strong>Estado:</strong> @libro.Estado</p>
+    <p><strong>Descripción:</strong> @libro.Descripcion</p>
+</div>
+
+@code {
+    [Parameter]
+    public int id { get; set; }
+
+    [Inject] HttpClient _httpClient { get; set; }
+
+    Libro libro = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        libro = await _httpClient.GetFromJsonAsync<Libro>($"https://localhost:7135/api/Libros/{id}");
+    }
+}
